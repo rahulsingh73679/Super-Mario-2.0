@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Mario Runner</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  overflow: hidden;
+  background: #5c94fc;
+}
+
+/* Game Container */
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(#5c94fc 70%, #6b8e23 30%);
+}
+
+/* Mario */
+#mario {
+  position: absolute;
+  bottom: 60px;
+  left: 60px;
+  width: 50px;
+  height: 50px;
+  background: red;
+  border-radius: 10px;
+}
+
+/* Ground */
+#ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 60px;
+  background: #6b8e23;
+}
+
+/* Pipe */
+.pipe {
+  position: absolute;
+  bottom: 60px;
+  width: 50px;
+  height: 70px;
+  background: green;
+  border-radius: 5px;
+}
+
+/* Score */
+#score {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* Game Over Screen */
+#gameOver {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+  font-size: 28px;
+}
+
+#gameOver button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  background: red;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="score">Score: 0</div>
+  <div id="mario"></div>
+  <div id="ground"></div>
+
+  <div id="gameOver">
+    <div>Game Over ☠️</div>
+    <button onclick="location.reload()">Restart</button>
+  </div>
+</div>
+
+<script>
+const mario = document.getElementById("mario");
+const game = document.getElementById("game");
+const scoreEl = document.getElementById("score");
+const gameOverScreen = document.getElementById("gameOver");
+
+let isJumping = false;
+let gravity = 0.9;
+let position = 0;
+let score = 0;
+let gameOver = false;
+
+/* Jump */
+function jump() {
+  if (isJumping) return;
+  isJumping = true;
+  let upInterval = setInterval(() => {
+    if (position >= 150) {
+      clearInterval(upInterval);
+      let downInterval = setInterval(() => {
+        if (position <= 0) {
+          clearInterval(downInterval);
+          isJumping = false;
+        }
+        position -= 5;
+        position *= gravity;
+        mario.style.bottom = position + 60 + "px";
+      }, 20);
+    }
+    position += 20;
+    mario.style.bottom = position + 60 + "px";
+  }, 20);
+}
+
+/* Controls */
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") jump();
+});
+
+document.addEventListener("touchstart", jump);
+
+/* Create Pipes */
+function createPipe() {
+  if (gameOver) return;
+
+  const pipe = document.createElement("div");
+  pipe.classList.add("pipe");
+  pipe.style.left = "100vw";
+  game.appendChild(pipe);
+
+  let pipePosition = window.innerWidth;
+  let pipeInterval = setInterval(() => {
+    if (pipePosition < -60) {
+      clearInterval(pipeInterval);
+      game.removeChild(pipe);
+      score++;
+      scoreEl.innerText = "Score: " + score;
+    }
+
+    // Collision
+    if (
+      pipePosition > 30 &&
+      pipePosition < 100 &&
+      position < 40
+    ) {
+      clearInterval(pipeInterval);
+      gameOver = true;
+      gameOverScreen.style.display = "flex";
+    }
+
+    pipePosition -= 5;
+    pipe.style.left = pipePosition + "px";
+  }, 20);
+}
+
+setInterval(createPipe, 2000);
+</script>
+
+</body>
+</html>
